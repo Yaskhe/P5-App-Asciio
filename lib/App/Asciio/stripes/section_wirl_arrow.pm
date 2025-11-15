@@ -1152,13 +1152,16 @@ $self->display_arrow_edit_dialog() ;
 }
 
 #-----------------------------------------------------------------------------
-sub copy_type
+
+sub get_attributes 
 {
-my ($self, $asciio) = @_ ;
+my ($self) = @_ ;
 
-$asciio->{FORMAT_PAINTER}{NAME} = "section_wirl_arrow" ;
-$asciio->{FORMAT_PAINTER}{TYPE} = Clone::clone($self->get_arrow_type()) ;
-
+return
+	(
+	"section_wirl_arrow",
+	Clone::clone($self->get_arrow_type()),
+	) ;
 }
 
 #-----------------------------------------------------------------------------

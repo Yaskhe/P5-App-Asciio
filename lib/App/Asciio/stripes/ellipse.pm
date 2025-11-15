@@ -937,13 +937,16 @@ $self->set_text($text_only) ;
 }
 
 #-----------------------------------------------------------------------------
-sub copy_type
+
+sub get_attributes 
 {
-my ($self, $asciio) = @_ ;
+my ($self) = @_ ;
 
-$asciio->{FORMAT_PAINTER}{NAME} = "ellipse" ;
-$asciio->{FORMAT_PAINTER}{TYPE} = Clone::clone($self->get_box_type()) ;
-
+return
+	(
+	"ellipse",
+	Clone::clone($self->get_box_type()),
+	) ;
 }
 
 #-----------------------------------------------------------------------------

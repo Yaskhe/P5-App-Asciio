@@ -1511,13 +1511,16 @@ $self->setup
 }
 
 #-----------------------------------------------------------------------------
-sub copy_type
+
+sub get_attributes 
 {
-my ($self, $asciio) = @_ ;
+my ($self) = @_ ;
 
-$asciio->{FORMAT_PAINTER}{NAME} = "angled_arrow" ;
-$asciio->{FORMAT_PAINTER}{TYPE} = Clone::clone($self->get_arrow_type()) ;
-
+return
+	(
+	"angled_arrow",
+	Clone::clone($self->get_arrow_type()),
+	) ;
 }
 
 #-----------------------------------------------------------------------------

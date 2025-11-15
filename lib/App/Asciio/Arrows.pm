@@ -347,31 +347,29 @@ my %arrow_types =
 
 sub change_type
 {
-my ($self, $data, $create_undo_snapshot) = @_ ;
+my ($self, $type_definition, $create_undo_snapshot) = @_ ;
 
 $create_undo_snapshot //= 1 ;
 
-my $use_type = defined $data->{USER_TYPE} 
-					? $data->{USER_TYPE} 
-					: exists $arrow_types{$data->{TYPE}}
-						? $arrow_types{$data->{TYPE}}
-						: undef	;
+my $new_type = defined $type_definition->{USER_TYPE}
+			? $type_definition->{USER_TYPE}          # use the type passed as argument
+			: $arrow_types{$type_definition->{TYPE}} ; # use a predefined type
 
-if(defined $use_type)
+if(defined $new_type)
 	{
 	$self->create_undo_snapshot() if $create_undo_snapshot ;
 	
-	my $new_type = Clone::clone($use_type) ;
-
-	my $is_autoconnect_enabled = $data->{ELEMENT}->is_autoconnect_enabled() if $data->{ELEMENT}->can('is_autoconnect_enabled') ;
-	my $is_connection_allowed_start = $data->{ELEMENT}->is_connection_allowed('start') if $data->{ELEMENT}->can('is_connection_allowed') ;
-	my $is_connection_allowed_end = $data->{ELEMENT}->is_connection_allowed('end') if $data->{ELEMENT}->can('is_connection_allowed');
+	my $new_type = Clone::clone($new_type) ;
 	
-	$data->{ELEMENT}->set_arrow_type($new_type) ;
-
-	$data->{ELEMENT}->enable_autoconnect($is_autoconnect_enabled) if $data->{ELEMENT}->can('is_autoconnect_enabled') ;
-	$data->{ELEMENT}->allow_connection('start', $is_connection_allowed_start) if $data->{ELEMENT}->can('is_connection_allowed');
-	$data->{ELEMENT}->allow_connection('end', $is_connection_allowed_end) if $data->{ELEMENT}->can('is_connection_allowed');
+	my $is_autoconnect_enabled      = $type_definition->{ELEMENT}->is_autoconnect_enabled()       if $type_definition->{ELEMENT}->can('is_autoconnect_enabled') ;
+	my $is_connection_allowed_start = $type_definition->{ELEMENT}->is_connection_allowed('start') if $type_definition->{ELEMENT}->can('is_connection_allowed') ;
+	my $is_connection_allowed_end   = $type_definition->{ELEMENT}->is_connection_allowed('end')   if $type_definition->{ELEMENT}->can('is_connection_allowed') ;
+	
+	$type_definition->{ELEMENT}->set_arrow_type($new_type) ;
+	
+	$type_definition->{ELEMENT}->enable_autoconnect($is_autoconnect_enabled)             if $type_definition->{ELEMENT}->can('is_autoconnect_enabled') ;
+	$type_definition->{ELEMENT}->allow_connection('start', $is_connection_allowed_start) if $type_definition->{ELEMENT}->can('is_connection_allowed') ;
+	$type_definition->{ELEMENT}->allow_connection('end', $is_connection_allowed_end)     if $type_definition->{ELEMENT}->can('is_connection_allowed') ;
 	
 	$self->update_display() if $create_undo_snapshot ;
 	}

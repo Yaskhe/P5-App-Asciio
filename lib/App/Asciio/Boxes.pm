@@ -247,33 +247,28 @@ my %box_types =
 
 sub change_type
 {
-my ($self, $data, $create_undo_snapshot) = @_ ;
+my ($self, $type_definition, $create_undo_snapshot) = @_ ;
 
 $create_undo_snapshot //= 1 ;
 
-# :TO_BE_DELETED:	The meaning of this change is that users can change to their 
-#					own box type through this function, and it does not have to
-#					be a predefined type.
-my $use_type = defined $data->{USER_TYPE} 
-					? $data->{USER_TYPE} 
-					: exists $box_types{$data->{TYPE}}
-						? $box_types{$data->{TYPE}}
-						: undef	;
+my $new_type = defined $type_definition->{USER_TYPE}
+			? $type_definition->{USER_TYPE}          # use the type passed as argument
+			: $box_types{$type_definition->{TYPE}} ; # use a predefined type
 
-if(defined $use_type)
+if(defined $new_type)
 	{
 	$self->create_undo_snapshot() if $create_undo_snapshot ;
 	
-	my $element_type = $data->{ELEMENT}->get_box_type() ;
+	my $element_type = $type_definition->{ELEMENT}->get_box_type() ;
 	
-	my $new_type = Clone::clone($use_type) ;
+	my $new_type = Clone::clone($new_type) ;
 	
 	for (my $frame_element_index = 0 ; $frame_element_index < @{$new_type} ; $frame_element_index++)
 		{
 		$new_type->[$frame_element_index][DISPLAY] = $element_type->[$frame_element_index][DISPLAY] 
 		}
 		
-	$data->{ELEMENT}->set_box_type($new_type) ;
+	$type_definition->{ELEMENT}->set_box_type($new_type) ;
 	
 	$self->update_display() if $create_undo_snapshot ;
 	}
